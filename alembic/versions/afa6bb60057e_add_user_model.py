@@ -31,8 +31,6 @@ def upgrade() -> None:
         sa.PrimaryKeyConstraint('id'),
     )
     op.create_index(op.f('ix_user_email'), 'user', ['email'], unique=True)
-    # В SQLite нельзя добавлять ограничение FOREIGN KEY к существующей
-    # таблице вне batch-режима, поэтому используем batch_alter_table.
     with op.batch_alter_table('donation') as batch_op:
         batch_op.add_column(
             sa.Column('user_id', sa.Integer(), nullable=True)
