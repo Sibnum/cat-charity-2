@@ -1,7 +1,7 @@
 """Модель пожертвования в фонд."""
 from datetime import datetime
 
-from sqlalchemy import Boolean, DateTime, Integer, Text
+from sqlalchemy import Boolean, DateTime, Integer, Text, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base, CommonMixin
@@ -9,6 +9,12 @@ from app.core.db import Base, CommonMixin
 
 class Donation(CommonMixin, Base):
     """Пожертвование с указанием суммы и статусом распределения."""
+
+    user_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey('user.id'),
+        nullable=True,
+    )
 
     comment: Mapped[str | None] = mapped_column(
         Text(),
