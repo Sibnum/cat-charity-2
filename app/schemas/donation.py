@@ -33,6 +33,7 @@ class DonationFullInfoDB(OrmScheme):
     """Схема пожертвования для GET-запроса."""
 
     id: int
+    user_id: int
     comment: str | None = None
     full_amount: int
     create_date: datetime

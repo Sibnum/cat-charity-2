@@ -6,13 +6,16 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db import get_async_session
+from app.core.user import current_superuser
 from app.crud import charity_project_crud
+from app.models.user import User
 from app.schemas.charity_project import (CharityProjectCreate,
                                          CharityProjectDB,
                                          CharityProjectUpdate)
 
 router = APIRouter()
 SessionDep = Annotated[AsyncSession, Depends(get_async_session)]
+SuperUserDep = Annotated[User, Depends(current_superuser)]
 
 
 @router.post(
@@ -23,6 +26,7 @@ SessionDep = Annotated[AsyncSession, Depends(get_async_session)]
 async def create_new_project(
     project_in: CharityProjectCreate,
     session: SessionDep,
+    user: SuperUserDep,
 ):
     """Создаёт новый целевой проект."""
     try:
@@ -69,6 +73,7 @@ async def update_project(
     project_id: int,
     obj_in: CharityProjectUpdate,
     session: SessionDep,
+    user: SuperUserDep,
 ):
     """Обновляет целевой проект по идентификатору."""
     project = await charity_project_crud.get(project_id, session)
@@ -91,7 +96,11 @@ async def update_project(
     response_model=CharityProjectDB,
     response_model_exclude_none=True,
 )
-async def delete_project(project_id: int, session: SessionDep):
+async def delete_project(
+    project_id: int,
+    session: SessionDep,
+    user: SuperUserDep,
+):
     """Удаляет целевой проект по идентификатору."""
     project = await charity_project_crud.get(project_id, session)
     if project is None:

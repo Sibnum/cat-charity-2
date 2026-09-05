@@ -5,11 +5,15 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db import get_async_session
+from app.core.user import current_superuser, current_user
 from app.crud import donation_crud
+from app.models.user import User
 from app.schemas.donation import DonationCreate, DonationDB, DonationFullInfoDB
 
 router = APIRouter()
 SessionDep = Annotated[AsyncSession, Depends(get_async_session)]
+UserDep = Annotated[User, Depends(current_user)]
+SuperUserDep = Annotated[User, Depends(current_superuser)]
 
 
 @router.post(
@@ -20,9 +24,24 @@ SessionDep = Annotated[AsyncSession, Depends(get_async_session)]
 async def create_donation(
     donation_in: DonationCreate,
     session: SessionDep,
+    user: UserDep,
 ):
-    """Создаёт новое пожертвование."""
-    return await donation_crud.create(donation_in, session)
+    """Сделать пожертвование. Только для зарегистрированных пользователей."""
+    return await donation_crud.create(donation_in, session, user)
+
+
+@router.get(
+    '/my',
+    response_model=list[DonationDB],
+    response_model_exclude_none=True,
+)
+async def get_user_donations(
+    session: SessionDep,
+    user: UserDep,
+):
+    """Показать список пожертвований пользователя, выполняющего запрос.
+    Только для зарегистрированных пользователей."""
+    return await donation_crud.get_by_user(user.id, session)
 
 
 @router.get(
@@ -30,6 +49,9 @@ async def create_donation(
     response_model=list[DonationFullInfoDB],
     response_model_exclude_none=True,
 )
-async def get_all_donations(session: SessionDep):
-    """Возвращает список всех пожертвований."""
+async def get_all_donations(
+    session: SessionDep,
+    user: SuperUserDep,
+):
+    """Показать список всех пожертвований. Только для суперюзеров."""
     return await donation_crud.get_multi(session)
