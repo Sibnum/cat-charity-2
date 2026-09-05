@@ -18,8 +18,10 @@ class DonationCRUD(CRUDBase):
             session: AsyncSession,
             user: User,
     ):
-        """Создаёт пожертвование от имени пользователя и запускает
-        процесс инвестирования."""
+        """Создаёт пожертвование от имени пользователя.
+
+        Запускает процесс инвестирования и возвращает созданный объект.
+        """
         obj_in_data = obj_in.model_dump()
         db_obj: Donation = Donation(**obj_in_data, user_id=user.id)
         session.add(db_obj)

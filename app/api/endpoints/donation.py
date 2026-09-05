@@ -26,7 +26,7 @@ async def create_donation(
     session: SessionDep,
     user: UserDep,
 ):
-    """Сделать пожертвование. Только для зарегистрированных пользователей."""
+    """Сделать пожертвование, только для зарегистрированных пользователей."""
     return await donation_crud.create(donation_in, session, user)
 
 
@@ -40,7 +40,9 @@ async def get_user_donations(
     user: UserDep,
 ):
     """Показать список пожертвований пользователя, выполняющего запрос.
-    Только для зарегистрированных пользователей."""
+
+    Только для зарегистрированных пользователей.
+    """
     return await donation_crud.get_by_user(user.id, session)
 
 
@@ -53,5 +55,5 @@ async def get_all_donations(
     session: SessionDep,
     user: SuperUserDep,
 ):
-    """Показать список всех пожертвований. Только для суперюзеров."""
+    """Показать список всех пожертвований, только для суперюзеров."""
     return await donation_crud.get_multi(session)
