@@ -10,15 +10,11 @@ from app.core.init_db import create_first_superuser
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Всё, что указано выше yield, выполняется до запуска приложения.
+    """Создаёт первого суперпользователя до запуска приложения."""
     await create_first_superuser()
-
-    # Lifespan-функция обязана вызывать yield,
-    # но не должна возвращать никаких значений.
     yield
 
 
-# Объект функции lifespan передаётся в аргумент lifespan объекта приложения.
 app = FastAPI(
     title=settings.app_title,
     description=settings.description,

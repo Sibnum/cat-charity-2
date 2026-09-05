@@ -1,7 +1,7 @@
 """Модель пожертвования в фонд."""
 from datetime import datetime
 
-from sqlalchemy import Boolean, DateTime, Integer, Text, ForeignKey
+from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base, CommonMixin
