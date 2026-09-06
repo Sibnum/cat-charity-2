@@ -1,7 +1,7 @@
 """Настройка аутентификации и авторизации с помощью FastAPI Users."""
-from typing import Annotated, Optional, Union
+from typing import Annotated, Union
 
-from fastapi import Depends, Request
+from fastapi import Depends
 from fastapi_users import (BaseUserManager, FastAPIUsers, IntegerIDMixin,
                            InvalidPasswordException)
 from fastapi_users.authentication import (AuthenticationBackend,
@@ -52,12 +52,6 @@ class UserManager(IntegerIDMixin, BaseUserManager[User, int]):
         if user.email in password:
             error = 'Пароль не может содержать ваш email'
             raise InvalidPasswordException(reason=error)
-
-    async def on_after_register(
-        self, user: User, request: Optional[Request] = None
-    ):
-        """Выполняет действия после успешной регистрации пользователя."""
-        print(f'Пользователь {user.email} зарегистрирован.')
 
 
 async def get_user_manager(user_db=Depends(get_user_db)):
